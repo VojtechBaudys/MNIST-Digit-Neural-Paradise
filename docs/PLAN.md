@@ -1,0 +1,253 @@
+# handnet — implementation plan
+
+> **First prompt for Claude Code:** "Read CLAUDE.md, docs/PLAN.md and docs/DESIGN.md. Do milestone M0 and stop when its acceptance criteria are met."
+> Then one prompt per milestone: "Do M1", "Do M2", …
+
+## 1. Product
+
+**What it is:** a trainer for the static letters of the Irish Sign Language fingerspelling alphabet, aimed at people learning ISL.
+The app shows a letter. You form it with your hand, and the app tells you whether your handshape is right.
+It is a learning aid, **not a translator**.
+
+**Scope v1:** 23 static letters (A–Z minus **J, X, Z**, which involve movement) plus a `none` class (no letter or a relaxed hand).
+One hand. Left-handed users are supported by mirroring.
+
+**Why a network written from scratch is enough:** the input is 21 landmarks × 3 coordinates = 63 numbers per frame from
+MediaPipe Hand Landmarker. A small MLP (~7k parameters) classifies a single frame. The model is small enough to train
+in seconds in the browser, and small enough to visualize completely.
+
+**Screens** (nav order): `Practice` · `Collect` · `Train` · `Explain`
+
+| Screen | Purpose |
+|---|---|
+| Practice | The product. Shows a target letter and a live prediction; you hold the shape for 600 ms at p ≥ 0.8 to pass. Tracks progress per letter. |
+| Collect | Records your own samples per class (hold-to-record). Lets you manage classes and sessions, and export or import. |
+| Train | Hyperparameters, start/pause/step/reset, live network graph, training dashboard. |
+| Explain | Walks one sample through forward pass → loss → backprop → weight update, with real numbers. |
+
+The app works out of the box with a **pretrained base model** (M7). Collect and Train let a user **fine-tune it on their own hand**.
+That is the main lever for accuracy, and the reason in-browser training is a feature rather than a demo.
+
+## 2. Architecture
+
+```
+ camera ─► HandLandmarker (MediaPipe, VIDEO mode) ─► 21×(x,y,z) + handedness
+                                                     │
+                                         features/normalize.ts
+                                                     │  Float32Array(63)
+             ┌───────────────────────────────────────┼─────────────────────────────┐
+             ▼                                       ▼                             ▼
+     live inference (main thread,          Collect → IndexedDB samples      Explain (engine/trace)
+     weights copy, <0.1 ms)                          │
+             │                                       ▼
+     Practice / prediction bars            train.worker.ts (engine) ──snapshots@~20Hz──► Train dashboard + NetworkGraph
+                                                     │
+                                              model JSON → IndexedDB / export
+```
+
+### 2.1 Feature extraction (`src/features/`)
+
+- `@mediapipe/tasks-vision` `HandLandmarker`, `runningMode: "VIDEO"`, `numHands: 1`, GPU delegate with CPU fallback,
+  model and WASM from `public/mediapipe/`. Pin the package version and record it in `docs/DATA.md` (M7 must use the same model version).
+- `detectForVideo` is **synchronous and blocks the main thread**. Start on the main thread with a `requestVideoFrameCallback` loop
+  and measure. If detection takes more than ~8 ms per frame on a mid-range laptop, move it to a dedicated worker
+  (transfer `ImageBitmap` frames). Record the decision in this file.
+- Use **world landmarks** (metric, hand-centred) as the primary input. Keep image landmarks for the overlay.
+- `normalize(landmarks, handedness, cfg) → Float32Array(63)`:
+  1. Translate so the wrist (0) is the origin.
+  2. Scale so |wrist → middle-finger MCP (9)| = 1.
+  3. If the hand is left, mirror x (one model for both hands; configurable).
+  4. **No rotation normalization by default.** Several ISL letters share a handshape and differ only in orientation,
+     so rotation is signal. Keep it as a flag, off.
+- Tests: translation and scale invariance, mirroring correctness, and output length 63 with no NaN on degenerate input.
+
+### 2.2 Engine (`src/engine/`, zero dependencies)
+
+| File | Contents |
+|---|---|
+| `rng.ts` | mulberry32 seeded PRNG, `gaussian()`, `shuffleInPlace()` |
+| `tensor.ts` | `Mat {rows, cols, data: Float32Array}`; `matmul(a, b, out, transA?, transB?)`, `addRowVec`, `colSum`, elementwise helpers; all with an optional `out` param |
+| `activations.ts` | relu, leakyRelu, tanh, sigmoid: forward + derivative |
+| `layers.ts` | `Dense(in, out, activation)` with He/Xavier init; cached `x`, `z`, `a` for backward; optional dropout |
+| `losses.ts` | fused `softmaxCrossEntropy` (stable), returns loss and `dL/dz = p − y` |
+| `optimizers.ts` | SGD, Momentum, Adam; L2 weight decay; optional step/cosine LR schedule |
+| `model.ts` | `Sequential`: `forward(X)`, `backward(dLdz)`, `params()`, `predict(x)` |
+| `trainer.ts` | epochs, mini-batches, seeded shuffle, early stopping, callbacks `onBatch` / `onEpoch` |
+| `metrics.ts` | accuracy, confusion matrix, per-class precision/recall, weight histogram, per-layer gradient L2 norm |
+| `trace.ts` | `traceSample(model, x, yTrue)` → per layer `{x, z, a, dLdz, dLdW, dLdb}` + `applyUpdatePreview(lr)` |
+| `serialize.ts` | versioned JSON: `{format:1, arch, classes, normalizeCfg, seed, weights: base64(Float32)}` |
+
+Default architecture: `63 → 64 (relu) → 32 (relu) → 24 (softmax)`, Adam with lr 1e-3, batch 32, L2 1e-4.
+
+**Engine tests (must pass before M1 is done):**
+- Finite-difference gradient check for every activation, Dense, and the loss (relative error < 1e-2 in Float32;
+  run the check on small shapes).
+- Learns XOR. Learns a 3-class 2D spiral to >97 % train accuracy in under 2 s in Node.
+- Softmax is stable for logits ±1000.
+- Same seed gives identical weights after N steps.
+- Serialization round-trip gives identical predictions.
+- `traceSample` gradients equal the gradients from `backward` for batch size 1.
+
+### 2.3 Worker protocol (`src/workers/protocol.ts`)
+
+A typed discriminated union over plain `postMessage`, with no Comlink.
+
+- UI → worker: `init{arch, seed}`, `loadModel{json}`, `setData{X: Float32Array, y: Uint16Array, sessionIds}`,
+  `configure{optimizer, lr, batch, epochs, l2, valStrategy}`, `start`, `pause`, `step`, `reset`, `exportModel`.
+- Worker → UI: `progress{epoch, batch, loss, acc, valLoss, valAcc}`,
+  `snapshot{weights[], gradNorms[], histograms[], sampleActivations[]}` (throttled to ≤20 Hz, transferable buffers),
+  `epochEnd{confusion, perClass}`, `done`, `model{json}`, `error`.
+- Validation split is **by recording session**, never by random frame. Consecutive frames are near-duplicates, so a random
+  split inflates accuracy.
+
+### 2.4 Storage (`src/data/`)
+
+IndexedDB stores:
+- `samples {id, classId, features: Float32Array(63), sessionId, handedness, createdAt}`
+- `sessions`
+- `classes`
+- `models {id, name, json, createdAt, metrics}`
+- `progress {letter, attempts, passes, lastSeen}`
+- `settings`
+
+Export/import datasets and models as files (JSON + base64 or a small binary format).
+
+### 2.5 Visualization (`src/viz/`)
+
+Each component is a framework-free canvas renderer plus a thin React wrapper. All of them are DPR-aware and redraw only when new data arrives.
+
+**NetworkGraph**
+- Layers as columns. The input layer shows **21 landmark nodes** (each aggregating its x, y and z weights) with a toggle to expand to 63.
+- Node fill = activation. Edge width = |w|. Edge colour = sign (ink +, accent −).
+- A **top-k edges** slider (default 300) keeps it readable.
+- Modes: *weights* · *gradients* (edges by |dL/dW| during training) · *live* (activations from the camera, 30 fps).
+- Hover a node to see its value, bias, and top incoming and outgoing weights; the rest of the graph dims.
+- Clicking an output node shows that letter's confusion row.
+- Budget: ≤4 ms per frame for ~4k edges.
+
+**Training dashboard**
+- Loss and accuracy curves, train vs val (own LineChart).
+- 24×24 confusion matrix with labels. Clicking a cell lists the misclassified samples, and each one opens in Explain.
+- Per-class accuracy bars.
+- Weight histogram per layer.
+- Gradient-norm-per-layer line chart, which shows vanishing or exploding gradients.
+- Samples-per-class bar chart, which shows imbalance.
+
+**HandOverlay**
+- Landmarks over the mirrored video.
+- A small "what the network sees" panel showing the normalized hand.
+
+**Explain mode**, stepper with Prev/Next:
+1. Input: the 63 numbers, mapped onto the hand drawing.
+2. Layer by layer: pick a neuron and see `z = Σ wᵢxᵢ + b` with its top contributing terms, then `a = f(z)`.
+3. Softmax → probabilities.
+4. Loss `−log p(true)`.
+5. Backward: `dL/dz = p − y` at the output, propagated back, with edges coloured by gradient.
+6. Update: `ΔW = −lr · dL/dW` for the selected neuron, before/after values, then a re-run of the forward pass showing the lower loss.
+
+All numbers come from `engine/trace.ts`.
+
+### 2.6 Practice logic
+
+- Smooth probabilities with an exponential moving average (EMA, α ≈ 0.4).
+- A pass is p(target) ≥ 0.8 sustained for 600 ms. After a pass, 400 ms cooldown, then the next letter.
+- Letter order: prioritise weak letters by pass rate.
+- No hand detected → show the "No hand in view" state and do not count the attempt.
+- Reference images for each letter: **placeholder slots for now** (see Open questions). Do not scrape images.
+
+## 3. Milestones
+
+Each milestone ends with typecheck + tests + build green and a short summary. Tick the boxes as they are met.
+
+### M0 — Scaffold & style
+**Step 0: commit the project files.** README, LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, GitHub templates, Dependabot,
+`CLAUDE.md`, `.claude/settings.json`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.nvmrc` and `docs/` were copied into
+the working tree but are not committed yet. If the repository already had a README, LICENSE or `.gitignore`
+(e.g. created by GitHub), merge the content and ask the human if they conflict.
+Branch: `chore/project-setup`, then open a PR. Commits, in order:
+- [ ] `chore: add editor, git and node configuration` (.gitignore, .gitattributes, .editorconfig, .nvmrc)
+- [ ] `docs: add readme and license`
+- [ ] `docs: add architecture plan and design spec` (docs/PLAN.md, docs/DESIGN.md)
+- [ ] `docs: add data and licensing notes` (docs/DATA.md)
+- [ ] `docs: add contributing guide, security policy and code of conduct`
+- [ ] `chore(github): add issue and pull request templates`
+- [ ] `ci: configure dependabot for npm and github actions`
+- [ ] `chore: add project instructions for coding agents` (CLAUDE.md, .claude/settings.json)
+
+**Then the scaffold.** Branch: `feat/m0-scaffold`. Suggested commits, in order:
+- [ ] `build: scaffold vite react typescript app` (strict tsconfig, `typecheck` script)
+- [ ] `build: add eslint and prettier`
+- [ ] `test: set up vitest`
+- [ ] `ci: add workflow for typecheck, lint, test and build`: `.github/workflows/ci.yml`, triggered on push to `main` and on PRs;
+  `permissions: contents: read`; `concurrency` that cancels superseded runs; `actions/setup-node` with `node-version-file: .nvmrc`
+  and the npm cache; `npm ci` → typecheck → lint → test → build
+- [ ] `build: fetch and self-host mediapipe assets` (`scripts/fetch-mediapipe.mjs` + `postinstall`)
+- [ ] `feat(ui): add design tokens and self-hosted fonts`
+- [ ] `feat(ui): add app shell with navigation and empty screens`
+- **Done when:** CI is green on the PR, and the shell matches DESIGN.md at desktop and phone widths.
+
+### M1 — Engine
+- [ ] All files from 2.2 with tests
+- [ ] `scripts/bench-engine.ts`: prints the spiral result and timing
+- **Done when:** every engine test passes and spiral reaches >97 % in under 2 s.
+
+### M2 — Camera & features
+- [ ] Camera permission flow (prompt, denied, no camera), mirrored video, HandOverlay
+- [ ] HandLandmarker self-hosted, performance measured, worker decision recorded
+- [ ] `normalize.ts` + tests; normalized-hand preview panel
+- **Done when:** detection runs at ≥25 fps on a laptop and the normalized vector stays stable while the hand moves around the frame.
+
+### M3 — Collect & storage
+- [ ] Classes: ISL letter preset (23 + none), plus custom classes allowed
+- [ ] Hold-to-record at ~10 Hz, skipping near-duplicate frames; sessions; sample counts; delete
+- [ ] Export/import of datasets
+- **Done when:** data survives a reload and export → import round-trips exactly.
+
+### M4 — Training in a worker + dashboard
+- [ ] Worker + protocol, hyperparameter panel, start/pause/step/reset
+- [ ] Dashboard (2.5), validation split by session
+- [ ] Save/load models in IndexedDB
+- **Done when:** the UI shows no frame drops while training, and 4 self-recorded classes reach >90 % validation accuracy.
+
+### M5 — Network graph
+- [ ] Renderer + modes + hover + top-k + output-node click
+- **Done when:** a frame renders in ≤4 ms and live mode follows the camera smoothly.
+
+### M6 — Practice
+- [ ] Practice flow (2.6) with live inference on the main thread
+- [ ] Per-letter progress in IndexedDB; a results view
+- **Done when:** a user can run through all 23 letters with a model they fine-tuned themselves.
+
+### M7 — Pretrained ISL base model *(blocked by the licence check, see Open questions)*
+- [ ] `scripts/extract_landmarks.py`: runs MediaPipe Hand Landmarker (**same model version as the web app**) over ISL-HS frames and writes landmarks + label + signer id
+- [ ] `scripts/build-dataset.ts`: normalizes with the same `normalize.ts`, dedupes near-identical frames, writes a compact binary
+- [ ] `scripts/pretrain.ts`: trains with the same engine in Node; **leave-one-signer-out** evaluation; writes `public/data/isl-base.json` plus a metrics table in DATA.md
+- [ ] The app loads the base model by default; fine-tuning starts from it (lower lr, optional frozen first layer)
+- **Done when:** the app works with no user training, and the LOSO accuracy is reported honestly.
+
+### M8 — Explain mode
+- [ ] Stepper (2.5), entry points from Train (any sample, misclassified cells) and from Practice (a frozen current frame)
+- **Done when:** a test confirms the displayed values equal `traceSample` output, and the update step visibly lowers the loss.
+
+### M9 — Polish & deploy
+- [ ] Empty, error and low-light states; responsive pass; accessibility pass (keyboard, focus, text alternatives for canvases)
+- [ ] `prefers-reduced-motion`
+- [ ] Deploy as a static site over HTTPS (Cloudflare Pages or Firebase Hosting); check Chrome, Firefox, Safari, Android Chrome and iOS Safari
+- **Done when:** the deployed URL passes the cross-browser check and the Lighthouse accessibility score is ≥95.
+
+Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start any time after M2, once the licence is cleared.
+
+## 4. Risks & decisions
+
+- **Version drift between MediaPipe in Python and on the web** changes the landmark distribution. Pin and document both.
+- **ISL-HS has 6 signers and a black background**, so the base model may generalize poorly. Fine-tuning on the user's own hand is the mitigation. Report LOSO accuracy honestly.
+- **Orientation matters**, so there is no rotation normalization (2.1).
+- **Inflated validation accuracy** from duplicate frames is avoided by splitting on session or signer.
+- **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
+
+## 5. Open questions (for the human, not Claude Code)
+
+1. **ISL-HS licence** (github.com/marlondcu/ISL): may it be used to train a model that ships in an app? If unclear, contact the authors (DCU School of Computing).
+2. **Letter reference images:** draw our own illustrations, or license them from an ISL resource.
+3. **Name and domain** for the product.
+4. **Later (v2):** J, X and Z need a sequence model over landmark windows (e.g. a 1D conv or GRU written from scratch). Also word-level practice.

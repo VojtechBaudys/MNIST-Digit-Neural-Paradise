@@ -165,14 +165,14 @@ Each milestone ends with typecheck + tests + build green and a short summary. Ti
 the working tree but are not committed yet. If the repository already had a README, LICENSE or `.gitignore`
 (e.g. created by GitHub), merge the content and ask the human if they conflict.
 Branch: `chore/project-setup`, then open a PR. Commits, in order:
-- [ ] `chore: add editor, git and node configuration` (.gitignore, .gitattributes, .editorconfig, .nvmrc)
-- [ ] `docs: add readme and license`
-- [ ] `docs: add architecture plan and design spec` (docs/PLAN.md, docs/DESIGN.md)
-- [ ] `docs: add data and licensing notes` (docs/DATA.md)
-- [ ] `docs: add contributing guide, security policy and code of conduct`
-- [ ] `chore(github): add issue and pull request templates`
-- [ ] `ci: configure dependabot for npm and github actions`
-- [ ] `chore: add project instructions for coding agents` (CLAUDE.md, .claude/settings.json)
+- [x] `chore: add editor, git and node configuration` (.gitignore, .gitattributes, .editorconfig, .nvmrc)
+- [x] `docs: add readme and license`
+- [x] `docs: add architecture plan and design spec` (docs/PLAN.md, docs/DESIGN.md)
+- [x] `docs: add data and licensing notes` (docs/DATA.md)
+- [x] `docs: add contributing guide, security policy and code of conduct`
+- [x] `chore(github): add issue and pull request templates`
+- [x] `ci: configure dependabot for npm and github actions`
+- [x] `chore: add project instructions for coding agents` (CLAUDE.md, .claude/settings.json)
 
 **Then the scaffold.** Branch: `feat/m0-scaffold`. Suggested commits, in order:
 - [ ] `build: scaffold vite react typescript app` (strict tsconfig, `typecheck` script)
@@ -243,6 +243,7 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **ISL-HS has 6 signers and a black background**, so the base model may generalize poorly. Fine-tuning on the user's own hand is the mitigation. Report LOSO accuracy honestly.
 - **Orientation matters**, so there is no rotation normalization (2.1).
 - **Inflated validation accuracy** from duplicate frames is avoided by splitting on session or signer.
+- **Step 0:** the GitHub-created README only had a title, so it was replaced by the project README (no conflict). `.claude/worktrees/` was added to `.gitignore` so local agent worktrees are never committed.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

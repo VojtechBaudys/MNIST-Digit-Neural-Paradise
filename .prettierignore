@@ -1,0 +1,7 @@
+dist
+coverage
+public/mediapipe
+package-lock.json
+*.md
+.github
+.claude

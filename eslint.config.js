@@ -22,6 +22,8 @@ export default tseslint.config(
   {
     // The engine is pure TypeScript: no DOM, no runtime dependencies.
     files: ['src/engine/**/*.ts'],
+    // Tests may import vitest; the shipped engine code may not import anything outside src/engine.
+    ignores: ['src/engine/**/*.test.ts'],
     languageOptions: { globals: {} },
     rules: {
       'no-restricted-globals': ['error', 'window', 'document', 'self', 'navigator', 'localStorage'],

@@ -1,0 +1,16 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s8);
+}
+
+.title {
+  font: 800 72px/0.95 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 520px) {
+  .title {
+    font-size: 48px;
+  }
+}

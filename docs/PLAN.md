@@ -175,15 +175,15 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - [x] `chore: add project instructions for coding agents` (CLAUDE.md, .claude/settings.json)
 
 **Then the scaffold.** Branch: `feat/m0-scaffold`. Suggested commits, in order:
-- [ ] `build: scaffold vite react typescript app` (strict tsconfig, `typecheck` script)
-- [ ] `build: add eslint and prettier`
-- [ ] `test: set up vitest`
-- [ ] `ci: add workflow for typecheck, lint, test and build`: `.github/workflows/ci.yml`, triggered on push to `main` and on PRs;
+- [x] `build: scaffold vite react typescript app` (strict tsconfig, `typecheck` script)
+- [x] `build: add eslint and prettier`
+- [x] `test: set up vitest`
+- [x] `ci: add workflow for typecheck, lint, test and build`: `.github/workflows/ci.yml`, triggered on push to `main` and on PRs;
   `permissions: contents: read`; `concurrency` that cancels superseded runs; `actions/setup-node` with `node-version-file: .nvmrc`
   and the npm cache; `npm ci` → typecheck → lint → test → build
-- [ ] `build: fetch and self-host mediapipe assets` (`scripts/fetch-mediapipe.mjs` + `postinstall`)
-- [ ] `feat(ui): add design tokens and self-hosted fonts`
-- [ ] `feat(ui): add app shell with navigation and empty screens`
+- [x] `build: fetch and self-host mediapipe assets` (`scripts/fetch-mediapipe.mjs` + `postinstall`)
+- [x] `feat(ui): add design tokens and self-hosted fonts`
+- [x] `feat(ui): add app shell with navigation and empty screens`
 - **Done when:** CI is green on the PR, and the shell matches DESIGN.md at desktop and phone widths.
 
 ### M1 — Engine
@@ -244,6 +244,10 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **Orientation matters**, so there is no rotation normalization (2.1).
 - **Inflated validation accuracy** from duplicate frames is avoided by splitting on session or signer.
 - **Step 0:** the GitHub-created README only had a title, so it was replaced by the project README (no conflict). `.claude/worktrees/` was added to `.gitignore` so local agent worktrees are never committed.
+- **M0 versions:** React 18.3 (as CLAUDE.md says, not 19), TypeScript 6.0 (typescript-eslint does not support 7.x yet), Vite 8, Vitest 5, ESLint 10.
+- **M0 routing:** hash routes (`#/train`) instead of a router library, so the app stays a plain static site. Shared layout components live in `src/ui/` (not in the CLAUDE.md layout list).
+- **M0 fonts:** Archivo (variable, latin subset) and IBM Plex Mono 400/500 woff2 files are committed in `public/fonts/` with their OFL licence files. They are small, OFL allows redistribution, and committing them avoids a runtime or install-time CDN.
+- **Unverifiable in this environment:** checks that need a real webcam, real hardware, human visual review or other browsers are listed in `docs/MANUAL-CHECKS.md`.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s5);
+  align-items: flex-start;
+}
+
+.left,
+.main,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+
+.left {
+  flex: 1 1 260px;
+}
+
+.main {
+  flex: 3 1 480px;
+}
+
+.right {
+  flex: 1 1 280px;
+}

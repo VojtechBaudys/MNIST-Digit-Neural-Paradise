@@ -1,0 +1,10 @@
+.section {
+  border-top: var(--rule);
+  padding-top: 14px;
+  min-width: 0;
+}
+
+.label {
+  margin: 0 0 var(--s3);
+  font: 700 13px/1.2 var(--font-sans);
+}

@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Vite
+.vite/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# MediaPipe runtime assets (fetched by scripts/fetch-mediapipe, never committed)
+public/mediapipe/
+
+# Raw datasets and intermediate files (see docs/DATA.md)
+data/raw/
+data/interim/
+scripts/.venv/
+__pycache__/
+
+# Claude Code: personal settings stay local
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Claude Code worktrees
+.claude/worktrees/

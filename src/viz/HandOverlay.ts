@@ -168,7 +168,11 @@ export class NormalizedHandRenderer {
     this.palette = readPalette(canvas);
   }
 
-  draw(vector: Float32Array | null): void {
+  /**
+   * @param vector the 63 normalized features, or null for the empty axes
+   * @param numbered also write each landmark's index next to its dot
+   */
+  draw(vector: Float32Array | null, numbered = false): void {
     const prepared = prepare(this.canvas);
     if (!prepared) return;
     const { ctx, w, h } = prepared;
@@ -199,6 +203,17 @@ export class NormalizedHandRenderer {
       dot: ink,
       dotStroke: bg,
     });
+    if (numbered) this.drawNumbers(ctx);
+  }
+
+  private drawNumbers(ctx: CanvasRenderingContext2D): void {
+    const font = getComputedStyle(this.canvas).getPropertyValue('--font-mono').trim() || 'monospace';
+    ctx.font = `10px ${font}`;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = this.palette.dim;
+    for (let i = 0; i < NUM_LANDMARKS; i++) {
+      ctx.fillText(String(i), (this.xs[i] ?? 0) + 7, (this.ys[i] ?? 0) - 7);
+    }
   }
 
   refreshPalette(): void {

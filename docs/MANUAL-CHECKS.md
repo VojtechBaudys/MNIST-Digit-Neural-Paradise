@@ -7,3 +7,12 @@ Tick them when checked. Each item names the milestone it belongs to.
 
 - [ ] The shell matches DESIGN.md at desktop width (≥1280px): page title, nav underline, 3-column row with 3px rules.
 - [ ] The shell matches DESIGN.md at phone width (~375px): columns stack, nav wraps, no horizontal scroll.
+
+## M2 — Camera & features
+
+- [ ] Real webcam: the browser prompt appears only after "Start camera"; blocking the camera shows the denied message; no camera shows the no-camera message; unplugging while live is handled.
+- [ ] Detection reaches ≥25 fps on a mid-range laptop with a real hand (see the fps readout on Practice).
+- [ ] Detection time with a hand in view stays under ~8 ms on the GPU delegate. If not, move detection to a worker (PLAN 2.1).
+- [ ] The normalized vector (the "what the network sees" panel) stays stable while the hand moves around the frame and towards or away from the camera.
+- [ ] Handedness: your right hand reads "right"; a left hand is mirrored in the normalized panel. The overlay lines up with the hand in the mirrored video.
+- [ ] Safari and Firefox: the camera starts and detection runs (requestAnimationFrame fallback, GPU or CPU delegate).

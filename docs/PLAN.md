@@ -192,9 +192,9 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** every engine test passes and spiral reaches >97 % in under 2 s.
 
 ### M2 — Camera & features
-- [ ] Camera permission flow (prompt, denied, no camera), mirrored video, HandOverlay
-- [ ] HandLandmarker self-hosted, performance measured, worker decision recorded
-- [ ] `normalize.ts` + tests; normalized-hand preview panel
+- [x] Camera permission flow (prompt, denied, no camera), mirrored video, HandOverlay
+- [x] HandLandmarker self-hosted, performance measured, worker decision recorded
+- [x] `normalize.ts` + tests; normalized-hand preview panel
 - **Done when:** detection runs at ≥25 fps on a laptop and the normalized vector stays stable while the hand moves around the frame.
 
 ### M3 — Collect & storage
@@ -252,6 +252,9 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M1 L2:** coupled L2 (`g + l2·w`) on weights only, not biases. For Adam this is Adam + L2, not AdamW.
 - **M1 frozen layers** still compute gradients (shown in gradient norms and Explain), but optimizers skip them.
 - **M1 result:** the spiral reaches 99.3 % train accuracy in ~0.25 s in Node (`npm run bench`).
+- **M2 detection thread:** detection stays on the main thread (`requestVideoFrameCallback` loop). Measured with Chromium's fake camera and no hand in view (worst case, palm detection every frame) on an Apple M5: GPU delegate 11.9 ms mean headed, 74 ms on headless software WebGL; CPU delegate ~17–18 ms. That is above the 8 ms threshold, but with a tracked hand MediaPipe skips palm detection. A real-webcam measurement on a mid-range laptop is in `docs/MANUAL-CHECKS.md`; if it stays above 8 ms, move detection to a worker.
+- **M2 normalization:** the 63 features are `[x0,y0,z0,x1,…]` from world landmarks. MediaPipe gets the un-mirrored frame (only the display is mirrored), so its handedness names the user's own hand. The optional rotation flag aligns wrist → middle MCP with −y (up on screen).
+- **M2 live data** goes through a tiny plain-TS store (`src/features/store.ts`) that canvases subscribe to directly, so React does not re-render at camera rate.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

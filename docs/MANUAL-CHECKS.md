@@ -27,3 +27,10 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] Record 4 classes yourself (at least 2 sessions each) and train: validation accuracy goes above 90 %.
 - [ ] While training, the camera view on another tab of the app and the charts stay smooth (no visible frame drops) on a mid-range laptop.
 - [ ] The dashboard matches DESIGN.md (curves, confusion matrix, bars, histograms).
+
+## M5 — Network graph
+
+- [ ] With a real GPU, the "frame … ms" readout under the graph stays at or below 4 ms at 300 edges, also while hovering.
+- [ ] Live mode follows the camera smoothly with a real hand (node shading and the output column change as you change the handshape).
+- [ ] A signal pulse runs along the edges at each epoch end during training, and none runs with `prefers-reduced-motion`.
+- [ ] Positive (ink) and negative (accent) edges are distinguishable in greyscale.

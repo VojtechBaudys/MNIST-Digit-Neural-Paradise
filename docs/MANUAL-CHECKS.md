@@ -21,3 +21,9 @@ Tick them when checked. Each item names the milestone it belongs to.
 
 - [ ] Hold-to-record with a real hand: the counter rises at roughly 10 per second while you move slightly, and stays still when you hold perfectly still (duplicates skipped).
 - [ ] Releasing the button (mouse, touch, space bar) saves exactly one session; the class count updates.
+
+## M4 — Training in a worker + dashboard
+
+- [ ] Record 4 classes yourself (at least 2 sessions each) and train: validation accuracy goes above 90 %.
+- [ ] While training, the camera view on another tab of the app and the charts stay smooth (no visible frame drops) on a mid-range laptop.
+- [ ] The dashboard matches DESIGN.md (curves, confusion matrix, bars, histograms).

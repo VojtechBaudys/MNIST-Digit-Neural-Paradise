@@ -204,9 +204,9 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** data survives a reload and export → import round-trips exactly.
 
 ### M4 — Training in a worker + dashboard
-- [ ] Worker + protocol, hyperparameter panel, start/pause/step/reset
-- [ ] Dashboard (2.5), validation split by session
-- [ ] Save/load models in IndexedDB
+- [x] Worker + protocol, hyperparameter panel, start/pause/step/reset
+- [x] Dashboard (2.5), validation split by session
+- [x] Save/load models in IndexedDB
 - **Done when:** the UI shows no frame drops while training, and 4 self-recorded classes reach >90 % validation accuracy.
 
 ### M5 — Network graph
@@ -258,6 +258,10 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M3 storage tests:** IndexedDB code is not unit-tested in Node (no fake-indexeddb, to stay within the dependency list). Persistence across a reload and the bit-exact export → import round trip are covered by a Playwright test against the real browser.
 - **M3 recording:** a recorder keeps at most one frame per 100 ms and skips frames whose RMS distance to the last kept frame is below 0.01. One hold of the button is one session.
 - **M3 dataset file:** JSON with metadata per sample and all features packed into one base64 Float32 block (`format: "handnet-dataset", version: 1`). Import can add to or replace the stored samples.
+- **M4 classes:** a new model is trained on every class that has samples (in class-list order), so the output size follows the data. Training from a saved model keeps that model's classes and ignores samples of other classes.
+- **M4 worker:** training runs in ~12 ms slices with `setTimeout(0)` between them so pause/step messages are handled promptly; progress and snapshots are throttled to 20 Hz and sent as transferable copies. Epoch-end messages carry the evaluated row indices, true and predicted classes, so confusion cells link to samples.
+- **M4 dashboard:** loss and accuracy curves are per epoch (train is the running mean over the epoch's batches, val is a full pass). Without at least two sessions for a class there is no validation set for it; the screen says so.
+- **M4 result:** the Playwright test trains a synthetic 4-class dataset (4 sessions per class) to 100 % validation accuracy; the main thread kept a 16.7 ms p95 frame gap over 300 epochs (headless Chromium). Real recorded hands are in `docs/MANUAL-CHECKS.md`.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

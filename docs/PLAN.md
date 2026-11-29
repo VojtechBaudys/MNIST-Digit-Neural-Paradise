@@ -227,7 +227,7 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** the app works with no user training, and the LOSO accuracy is reported honestly. *(Open: needs the licence, a real extraction run and real LOSO numbers; tracked in `docs/MANUAL-CHECKS.md`.)*
 
 ### M8 — Explain mode
-- [ ] Stepper (2.5), entry points from Train (any sample, misclassified cells) and from Practice (a frozen current frame)
+- [x] Stepper (2.5), entry points from Train (any sample, misclassified cells) and from Practice (a frozen current frame)
 - **Done when:** a test confirms the displayed values equal `traceSample` output, and the update step visibly lowers the loss.
 
 ### M9 — Polish & deploy
@@ -273,6 +273,9 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M7 scope (decided by the human):** the ISL-HS licence is not confirmed, so the pipeline is tested on synthetic data only; nothing is downloaded, no dataset is committed and no weights are shipped. The checkboxes above mean "implemented and tested on synthetic data"; the done-when criterion is still open.
 - **M7 app behaviour:** the app fetches `public/data/isl-base.json` at start; a missing or invalid file (the current state) is ignored. If a base model is shipped later it becomes the default model, appears as "ISL base model" in Train, and fine-tuning from it uses lr 3e-4 with the first layer frozen.
 - **M7 formats:** landmarks are extracted to JSONL, then packed into an `HNDS` v1 binary (header + JSON metadata + Float32 features + Uint16 labels + Uint16 signer index), see `docs/DATA.md`. The Python MediaPipe pin (`mediapipe==0.10.21`) is a suggestion that must be matched to the web model version before a real run.
+- **M8 numbers:** every value on the Explain screen comes from one `traceSample` call and its `applyUpdatePreview(lr)`; the only UI arithmetic is the shown wᵢ·xᵢ terms and a "+ N more" remainder chosen so that the terms, remainder and bias add up to the engine's z exactly. A unit test checks the displayed values are the traced floats (`toBe`) and that the update lowers the loss.
+- **M8 model:** Explain uses the active saved model. Step 6 is a plain SGD step (lr editable, default 0.05) on a copy of the model; the saved model is not changed.
+- **M8 entry points:** `#/explain?sample=<id>` (from confusion-cell lists in Train, or the sample picker on Explain) and "Explain this frame" on Practice, which hands the live vector and target letter over through a small store.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

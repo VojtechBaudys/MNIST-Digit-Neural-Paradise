@@ -49,3 +49,10 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] Run `scripts/extract_landmarks.py` on a few real frames and inspect the JSONL (handedness labels, world landmarks).
 - [ ] Map the ISL-HS file names to `<signer>/<label>/` or a `--pattern`, run build-dataset and pretrain, and record the leave-one-signer-out table in `docs/DATA.md`.
 - [ ] With `public/data/isl-base.json` in place, the app starts with it (Practice works without training) and "ISL base model (fine-tune)" appears in Train.
+
+## M8 — Explain mode
+
+- [ ] Practice → "Explain this frame" with a real hand opens Explain with that frame; the hand drawing looks like your hand.
+- [ ] Step through all 6 steps with the keyboard (←/→); a screen reader announces each step title.
+- [ ] Step 6 shows a lower loss after the update for a misclassified sample from the confusion matrix.
+- [ ] Explain at phone width: tables scroll instead of overflowing the page.

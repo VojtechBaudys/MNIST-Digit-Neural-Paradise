@@ -218,12 +218,13 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - [x] Per-letter progress in IndexedDB; a results view
 - **Done when:** a user can run through all 23 letters with a model they fine-tuned themselves.
 
-### M7 — Pretrained ISL base model *(blocked by the licence check, see Open questions)*
-- [ ] `scripts/extract_landmarks.py`: runs MediaPipe Hand Landmarker (**same model version as the web app**) over ISL-HS frames and writes landmarks + label + signer id
-- [ ] `scripts/build-dataset.ts`: normalizes with the same `normalize.ts`, dedupes near-identical frames, writes a compact binary
-- [ ] `scripts/pretrain.ts`: trains with the same engine in Node; **leave-one-signer-out** evaluation; writes `public/data/isl-base.json` plus a metrics table in DATA.md
-- [ ] The app loads the base model by default; fine-tuning starts from it (lower lr, optional frozen first layer)
-- **Done when:** the app works with no user training, and the LOSO accuracy is reported honestly.
+### M7 — Pretrained ISL base model *(pipeline ready, blocked on licence)*
+**Status: pipeline ready, blocked on licence.** The scripts are built and tested on a tiny synthetic dataset only. ISL-HS has not been downloaded, no dataset is committed and no weights are shipped. The app works without a base model: you record samples and train first.
+- [x] `scripts/extract_landmarks.py`: runs MediaPipe Hand Landmarker (**same model version as the web app**) over ISL-HS frames and writes landmarks + label + signer id
+- [x] `scripts/build-dataset.ts`: normalizes with the same `normalize.ts`, dedupes near-identical frames, writes a compact binary
+- [x] `scripts/pretrain.ts`: trains with the same engine in Node; **leave-one-signer-out** evaluation; writes `public/data/isl-base.json` plus a metrics table in DATA.md
+- [x] The app loads the base model by default; fine-tuning starts from it (lower lr, optional frozen first layer)
+- **Done when:** the app works with no user training, and the LOSO accuracy is reported honestly. *(Open: needs the licence, a real extraction run and real LOSO numbers; tracked in `docs/MANUAL-CHECKS.md`.)*
 
 ### M8 — Explain mode
 - [ ] Stepper (2.5), entry points from Train (any sample, misclassified cells) and from Practice (a frozen current frame)
@@ -269,6 +270,9 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M6 letters:** Practice uses the active saved model and offers the ISL letters among its classes, so a model trained on a few letters already works. An attempt starts on the first frame with a hand in view for a letter; Skip moves on without a pass.
 - **M6 letter order:** the next letter is drawn with weight 1 − (passes + 1) / (attempts + 2) (+0.05), never repeating the current letter.
 - **M6 reference images:** placeholder slots only (open question 2).
+- **M7 scope (decided by the human):** the ISL-HS licence is not confirmed, so the pipeline is tested on synthetic data only; nothing is downloaded, no dataset is committed and no weights are shipped. The checkboxes above mean "implemented and tested on synthetic data"; the done-when criterion is still open.
+- **M7 app behaviour:** the app fetches `public/data/isl-base.json` at start; a missing or invalid file (the current state) is ignored. If a base model is shipped later it becomes the default model, appears as "ISL base model" in Train, and fine-tuning from it uses lr 3e-4 with the first layer frozen.
+- **M7 formats:** landmarks are extracted to JSONL, then packed into an `HNDS` v1 binary (header + JSON metadata + Float32 features + Uint16 labels + Uint16 signer index), see `docs/DATA.md`. The Python MediaPipe pin (`mediapipe==0.10.21`) is a suggestion that must be matched to the web model version before a real run.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

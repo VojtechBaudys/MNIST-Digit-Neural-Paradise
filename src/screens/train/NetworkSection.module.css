@@ -1,0 +1,49 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s5);
+  margin-bottom: var(--s3);
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 180px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.slider input {
+  min-height: 44px;
+  accent-color: var(--ink);
+}
+
+.camera {
+  max-width: 360px;
+  margin-bottom: var(--s3);
+}
+
+.meta {
+  min-height: 1.4em;
+  margin: var(--s1) 0;
+  color: var(--dim);
+  font-size: 11px;
+  text-align: right;
+}
+
+.details {
+  padding: var(--s2) 0;
+  border-top: var(--hair);
+}
+
+.details :global(.num) {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--dim);
+  margin: var(--s2) 0;
+}

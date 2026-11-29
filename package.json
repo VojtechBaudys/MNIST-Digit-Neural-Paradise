@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "postinstall": "node scripts/fetch-mediapipe.mjs",
     "bench": "tsx scripts/bench-engine.ts",
+    "build-dataset": "tsx scripts/build-dataset.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

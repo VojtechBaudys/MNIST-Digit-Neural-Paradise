@@ -14,6 +14,7 @@ import { ConfusionMatrix } from '../viz/ConfusionMatrix';
 import { Histogram } from '../viz/Histogram';
 import { LineChart } from '../viz/LineChart';
 import { buildArrays, classesWithSamples } from './train/buildData';
+import { NetworkSection } from './train/NetworkSection';
 import styles from './Train.module.css';
 
 const NO_CLASSES: string[] = [];
@@ -275,7 +276,7 @@ function CurvesSection() {
   const valAcc = history.filter((h) => h.valAcc !== null);
   const resetKey = history.length === 0 ? `empty-${String(Boolean(runKey))}` : 'run';
   return (
-    <Section index={4} label="curves">
+    <Section index={5} label="curves">
       <LineChart
         ariaLabel="Loss per epoch, train and validation"
         resetKey={resetKey}
@@ -331,7 +332,7 @@ function ConfusionSection() {
   }, [last, cell, rowSampleIds]);
 
   return (
-    <Section index={5} label="confusion">
+    <Section index={6} label="confusion">
       {last ? (
         <>
           <p className={styles.note}>
@@ -374,7 +375,7 @@ function PerClassSection() {
   const label = useClassLabel();
   return (
     <>
-      <Section index={6} label="per-class accuracy">
+      <Section index={7} label="per-class accuracy">
         {last ? (
           <BarChart
             ariaLabel="Recall per class"
@@ -387,7 +388,7 @@ function PerClassSection() {
           <p className={styles.note}>Appears after the first epoch.</p>
         )}
       </Section>
-      <Section index={7} label="samples per class">
+      <Section index={8} label="samples per class">
         <BarChart
           ariaLabel="Samples per class"
           valueLabel="samples"
@@ -406,7 +407,7 @@ function WeightsSection() {
   const steps = gradHistory.map((_, i) => i);
   return (
     <>
-      <Section index={8} label="weights">
+      <Section index={9} label="weights">
         {snapshot ? (
           snapshot.histograms.map((h, i) => {
             const bins = h.counts.length;
@@ -425,7 +426,7 @@ function WeightsSection() {
           <p className={styles.note}>Load samples to see the weights.</p>
         )}
       </Section>
-      <Section index={9} label="gradient norms">
+      <Section index={10} label="gradient norms">
         {gradHistory.length > 0 ? (
           <LineChart
             ariaLabel="Gradient L2 norm per layer over recent snapshots"
@@ -468,6 +469,7 @@ export function TrainScreen() {
         main={
           <>
             <ControlsSection />
+            <NetworkSection index={4} />
             <CurvesSection />
             <ConfusionSection />
           </>
@@ -489,7 +491,7 @@ function ModelsSection({ onExport }: { onExport: () => Promise<string> }) {
   const status = useTraining((s) => s.state?.status ?? 'empty');
   const [error, setError] = useState<string | null>(null);
   return (
-    <Section index={10} label="models">
+    <Section index={11} label="models">
       {models.length === 0 && <p className={styles.note}>No saved models yet.</p>}
       <ul className={styles.models}>
         {models.map((m) => (

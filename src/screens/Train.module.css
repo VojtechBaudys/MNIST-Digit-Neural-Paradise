@@ -1,0 +1,105 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+
+.buttons label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.stats {
+  margin-bottom: var(--s3);
+}
+
+.note {
+  color: var(--dim);
+  max-width: 60ch;
+  margin: var(--s2) 0;
+}
+
+.error {
+  color: var(--accent);
+  margin: var(--s2) 0;
+}
+
+.cellList {
+  margin-top: var(--s3);
+}
+
+.cellList ul {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.cellList li {
+  padding: var(--s1) 0;
+  border-bottom: var(--hair);
+}
+
+.cellList a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+}
+
+.hist {
+  margin-bottom: var(--s3);
+}
+
+.histLabel {
+  display: block;
+  margin-bottom: var(--s1);
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.models {
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+}
+
+.models li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  border-bottom: var(--hair);
+}
+
+.models :global(.num) {
+  font-size: 12px;
+}
+
+.activeModel {
+  font-weight: 600;
+}
+
+.modelButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  width: 100%;
+}

@@ -67,6 +67,8 @@ export class Dense {
   out: Mat | null = null;
   /** dL/dz from the last backward pass. */
   dLdz: Mat | null = null;
+  /** dL/d(out) received by the last backward pass (a reference to the caller's matrix). */
+  dLdOut: Mat | null = null;
 
   private readonly buffers = new Map<number, DenseBuffers>();
   private current: DenseBuffers | null = null;
@@ -186,6 +188,7 @@ export class Dense {
     matmul(x, dz, this.dW, true, false);
     colSum(dz, this.db);
     this.dLdz = dz;
+    this.dLdOut = dLdOut;
     if (!needInputGrad) return null;
     matmul(dz, this.W, buf.dLdx, false, true);
     return buf.dLdx;

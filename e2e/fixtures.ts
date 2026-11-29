@@ -1,3 +1,4 @@
+import { Sequential, serializeModel } from '../src/engine';
 import { encodeDataset } from '../src/data/datasetFile';
 import type { Dataset } from '../src/data/types';
 
@@ -52,3 +53,22 @@ export const datasetFile = (ds: Dataset) => ({
   mimeType: 'application/json',
   buffer: Buffer.from(encodeDataset(ds)),
 });
+
+/** An untrained model file for `classes`, as exported from the Train screen. */
+export function modelFile(name: string, classes: string[], seed = 1) {
+  const model = new Sequential(
+    {
+      inputs: 63,
+      layers: [
+        { units: 16, activation: 'relu' },
+        { units: classes.length, activation: 'linear' },
+      ],
+    },
+    seed,
+  );
+  return {
+    name: `${name}.json`,
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(serializeModel(model, { classes }))),
+  };
+}

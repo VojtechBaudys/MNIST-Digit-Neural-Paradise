@@ -18,6 +18,7 @@ import { CameraPanel } from '../ui/CameraPanel';
 import { Columns } from '../ui/Columns';
 import { LiveReadout } from '../ui/LiveReadout';
 import { Screen } from '../ui/Screen';
+import { SelectField } from '../ui/Field';
 import { Section } from '../ui/Section';
 import { NormalizedHand } from '../viz/HandOverlayView';
 import styles from './Practice.module.css';
@@ -170,6 +171,32 @@ function Results({ letters }: { letters: string[] }) {
   );
 }
 
+const pct = (v: number | null) => (v === null ? '' : ` · ${(v * 100).toFixed(1)} %`);
+
+/** Chooses the active model (shared with Train and Explain). Hidden when there is nothing to choose. */
+function ModelPicker() {
+  const saved = useModels((s) => s.models);
+  const base = useModels((s) => s.base);
+  const active = useModels((s) => s.active);
+  const activate = useModels((s) => s.activate);
+  const options = useMemo(() => {
+    const all = base ? [base, ...saved] : saved;
+    const list = all.map((m) => ({ value: m.id, label: `${m.name}${pct(m.metrics.valAcc)}` }));
+    return active ? list : [{ value: '', label: 'Choose a model' }, ...list];
+  }, [base, saved, active]);
+  if (options.length === 0 || (options.length === 1 && active)) return null;
+  return (
+    <SelectField
+      label="Model"
+      value={active?.id ?? ''}
+      options={options}
+      onChange={(id) => {
+        if (id) void activate(id);
+      }}
+    />
+  );
+}
+
 const PHASE_TEXT: Record<PassPhase, string> = {
   'no-hand': 'No hand in view.',
   searching: 'Form the letter.',
@@ -184,6 +211,7 @@ export function PracticeScreen() {
   const { loaded: progressLoaded, load: loadProgress, recordAttempt, recordPass } = useProgress();
   const stats = useProgress((s) => s.stats);
   const letters = useMemo(() => practiceLetters(active), [active]);
+  const hasModels = useModels((s) => s.models.length > 0 || s.base !== null);
   const [target, setTarget] = useState<string | null>(null);
   const [round, setRound] = useState(0);
 
@@ -222,10 +250,18 @@ export function PracticeScreen() {
   let letterPanel;
   if (!modelsLoaded) {
     letterPanel = <p className={styles.note}>Loading.</p>;
-  } else if (!active || letters.length === 0) {
+  } else if (active && letters.length === 0) {
+    letterPanel = (
+      <p className={styles.note}>
+        This model knows no ISL letters. Choose another model or train one on <a href="#/train">Train</a>.
+      </p>
+    );
+  } else if (!active) {
     letterPanel = (
       <div className={styles.empty}>
-        <p>There is no model that knows ISL letters yet.</p>
+        <p>
+          {hasModels ? 'Choose a model to practise with.' : 'There is no model that knows ISL letters yet.'}
+        </p>
         <p className={styles.note}>
           Record samples for a few letters on <a href="#/collect">Collect</a>, then train and save a model on{' '}
           <a href="#/train">Train</a>.
@@ -315,6 +351,7 @@ export function PracticeScreen() {
       <Columns
         left={
           <Section index={1} label="letter">
+            <ModelPicker />
             {letterPanel}
           </Section>
         }

@@ -210,7 +210,7 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** the UI shows no frame drops while training, and 4 self-recorded classes reach >90 % validation accuracy.
 
 ### M5 — Network graph
-- [ ] Renderer + modes + hover + top-k + output-node click
+- [x] Renderer + modes + hover + top-k + output-node click
 - **Done when:** a frame renders in ≤4 ms and live mode follows the camera smoothly.
 
 ### M6 — Practice
@@ -262,6 +262,10 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M4 worker:** training runs in ~12 ms slices with `setTimeout(0)` between them so pause/step messages are handled promptly; progress and snapshots are throttled to 20 Hz and sent as transferable copies. Epoch-end messages carry the evaluated row indices, true and predicted classes, so confusion cells link to samples.
 - **M4 dashboard:** loss and accuracy curves are per epoch (train is the running mean over the epoch's batches, val is a full pass). Without at least two sessions for a class there is no validation set for it; the screen says so.
 - **M4 result:** the Playwright test trains a synthetic 4-class dataset (4 sessions per class) to 100 % validation accuracy; the main thread kept a 16.7 ms p95 frame gap over 300 epochs (headless Chromium). Real recorded hands are in `docs/MANUAL-CHECKS.md`.
+- **M5 input aggregation:** a landmark node's edge magnitude is the L2 norm of its x, y, z weights (no sign cancellation); the sign comes from the largest component. Live mode colours edges by the contribution a·w of the current sample.
+- **M5 top-k:** the edge budget is split across layers in proportion to their edge counts, so every layer stays visible; edges are drawn in at most 36 batched strokes (sign × width bucket × hover state).
+- **M5 placement:** the graph lives on the Train screen (section 04). Live mode starts a small camera view there and runs inference on a main-thread copy of the current weights.
+- **M5 result:** frame time 1.6–3.2 ms for the default 300 edges in headless Chromium (Playwright). Real-hardware timing and live-mode smoothness are in `docs/MANUAL-CHECKS.md`.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

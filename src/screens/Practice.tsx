@@ -11,6 +11,7 @@ import {
   topK,
   type PassPhase,
 } from '../practice/logic';
+import { useExplainInput } from '../state/explainInput';
 import { useModels, type ActiveModel } from '../state/models';
 import { useProgress } from '../state/progress';
 import { CameraPanel } from '../ui/CameraPanel';
@@ -280,6 +281,24 @@ export function PracticeScreen() {
         <div className={styles.buttons}>
           <button type="button" className="btn btn-secondary" onClick={next}>
             Skip
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!view.probs}
+            onClick={() => {
+              const vector = liveHand.get().vector;
+              if (!vector) return;
+              useExplainInput.getState().setExplainInput({
+                features: vector.slice(),
+                classId: current,
+                source: 'practice',
+                label: `Frame from Practice, target ${current}`,
+              });
+              window.location.hash = '#/explain';
+            }}
+          >
+            Explain this frame
           </button>
         </div>
         {rate !== null && (

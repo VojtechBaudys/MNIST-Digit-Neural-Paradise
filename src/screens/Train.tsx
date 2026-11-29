@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { defaultArch, type OptimizerType } from '../engine';
+import { FINE_TUNE_DEFAULTS } from '../data/baseModel';
 import { listSamples } from '../data/db';
 import { useDataset } from '../state/dataset';
 import { useModels } from '../state/models';
@@ -42,6 +43,7 @@ function useClassLabel() {
 function DataSection() {
   const { classes, counts, sessions, loaded, load } = useDataset();
   const models = useModels((s) => s.models);
+  const base = useModels((s) => s.base);
   const training = useTraining();
   const [source, setSource] = useState<string>('scratch');
   const [message, setMessage] = useState<string | null>(null);
@@ -65,8 +67,10 @@ function DataSection() {
       }
       training.init(defaultArch(classIds.length), training.config.seed, classIds);
     } else {
-      const record = models.find((m) => m.id === source);
+      const record = source === base?.id ? base : models.find((m) => m.id === source);
       if (!record) return;
+      // Fine-tuning the base model: lower learning rate, first layer frozen (PLAN M7).
+      if (record === base) training.setConfig(FINE_TUNE_DEFAULTS);
       const parsed = JSON.parse(record.json) as { classes?: unknown };
       classIds = Array.isArray(parsed.classes)
         ? parsed.classes.filter((c): c is string => typeof c === 'string')
@@ -93,6 +97,7 @@ function DataSection() {
           value={source}
           options={[
             { value: 'scratch', label: 'New model' },
+            ...(base ? [{ value: base.id, label: 'ISL base model (fine-tune)' }] : []),
             ...models.map((m) => ({ value: m.id, label: m.name })),
           ]}
           onChange={setSource}
@@ -487,7 +492,8 @@ export function TrainScreen() {
 }
 
 function ModelsSection({ onExport }: { onExport: () => Promise<string> }) {
-  const { models, active, activate, remove, importFile } = useModels();
+  const { models: saved, base, active, activate, remove, importFile } = useModels();
+  const models = useMemo(() => (base ? [base, ...saved] : saved), [base, saved]);
   const status = useTraining((s) => s.state?.status ?? 'empty');
   const [error, setError] = useState<string | null>(null);
   return (
@@ -516,9 +522,11 @@ function ModelsSection({ onExport }: { onExport: () => Promise<string> }) {
               >
                 Export
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => void remove(m.id)}>
-                Delete
-              </button>
+              {m.id !== base?.id && (
+                <button type="button" className="btn btn-secondary" onClick={() => void remove(m.id)}>
+                  Delete
+                </button>
+              )}
             </span>
           </li>
         ))}

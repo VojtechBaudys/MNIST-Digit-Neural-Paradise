@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { datasetFile, syntheticDataset } from './fixtures';
+import { datasetFile, modelFile, syntheticDataset } from './fixtures';
 
 const LETTERS = 'ABCDEFGHIKLMNOPQRSTUVWY'.split('');
 
@@ -47,4 +47,27 @@ test('practice runs with a self-trained model and ignores frames without a hand'
   await page.reload();
   await expect(page.getByRole('table')).toContainText('Letter');
   expect(errors).toEqual([]);
+});
+
+test('practice switches between saved models', async ({ page }) => {
+  await page.goto('/#/train');
+  const importModel = page.getByText('Import model').locator('input[type=file]');
+  await importModel.setInputFiles(modelFile('abc', ['A', 'B', 'C']));
+  await expect(page.getByText('abc (in use)')).toBeVisible();
+  await importModel.setInputFiles(modelFile('de', ['D', 'E', 'none']));
+  await expect(page.getByText('de (in use)')).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Practice' }).click();
+  const picker = page.getByRole('combobox', { name: 'Model' });
+  await expect(picker).toHaveValue(/.+/);
+  await expect(page.getByText('Your model knows 2 letters: D E.')).toBeVisible();
+
+  await picker.selectOption({ label: 'abc' });
+  await expect(page.getByText('Your model knows 3 letters: A B C.')).toBeVisible();
+
+  // The choice is shared with Train and survives a reload.
+  await page.reload();
+  await expect(page.getByText('Your model knows 3 letters: A B C.')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Train' }).click();
+  await expect(page.getByText('abc (in use)')).toBeVisible();
 });

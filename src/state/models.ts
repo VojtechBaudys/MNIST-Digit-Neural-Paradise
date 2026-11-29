@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { deserializeModel, type Sequential } from '../engine';
+import { BASE_MODEL_ID, loadBaseModel } from '../data/baseModel';
 import * as db from '../data/db';
 import { newId, type ModelRecord } from '../data/types';
 
@@ -15,6 +16,8 @@ export interface ActiveModel {
 
 interface ModelsState {
   models: ModelRecord[];
+  /** The pretrained ISL base model shipped with the app, or null (none is shipped yet). */
+  base: ModelRecord | null;
   active: ActiveModel | null;
   loaded: boolean;
   error: string | null;
@@ -30,22 +33,30 @@ function toActive(record: ModelRecord): ActiveModel {
   return { id: record.id, name: record.name, model: loaded.model, classes: loaded.classes };
 }
 
+const findRecord = (s: Pick<ModelsState, 'models' | 'base'>, id: string) =>
+  id === BASE_MODEL_ID ? s.base : (s.models.find((m) => m.id === id) ?? null);
+
 export const useModels = create<ModelsState>((set, get) => ({
   models: [],
+  base: null,
   active: null,
   loaded: false,
   error: null,
   async load() {
-    const models = await db.listModels();
-    const activeId = await db.getSetting(ACTIVE_KEY, isString);
-    const record = models.find((m) => m.id === activeId) ?? null;
+    const [models, activeId, base] = await Promise.all([
+      db.listModels(),
+      db.getSetting(ACTIVE_KEY, isString),
+      loadBaseModel((url) => fetch(url), import.meta.env.BASE_URL),
+    ]);
+    // Without a chosen model, the base model (if shipped) is used out of the box.
+    const record = (activeId ? findRecord({ models, base }, activeId) : null) ?? (activeId ? null : base);
     let active: ActiveModel | null = null;
     try {
       active = record ? toActive(record) : null;
     } catch (e) {
       set({ error: e instanceof Error ? e.message : String(e) });
     }
-    set({ models, active, loaded: true });
+    set({ models, base, active, loaded: true });
   },
   async save(name, json, metrics) {
     const record: ModelRecord = { id: newId(), name, json, createdAt: Date.now(), metrics };
@@ -55,12 +66,13 @@ export const useModels = create<ModelsState>((set, get) => ({
     return record;
   },
   async activate(id) {
-    const record = get().models.find((m) => m.id === id);
+    const record = findRecord(get(), id);
     if (!record) return;
     await db.setSetting(ACTIVE_KEY, id);
     set({ active: toActive(record) });
   },
   async remove(id) {
+    if (id === BASE_MODEL_ID) return;
     await db.deleteModel(id);
     const active = get().active?.id === id ? null : get().active;
     if (!active) await db.setSetting(ACTIVE_KEY, null);

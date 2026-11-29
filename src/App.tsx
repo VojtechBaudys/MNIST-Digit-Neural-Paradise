@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseRoute, ROUTE_LABELS, ROUTES, type Route } from './routes';
 import { CollectScreen } from './screens/Collect';
 import { ExplainScreen } from './screens/Explain';
+import { LiveScreen } from './screens/Live';
 import { PracticeScreen } from './screens/Practice';
 import { TrainScreen } from './screens/Train';
 import { ErrorBoundary } from './ui/ErrorBoundary';
@@ -9,6 +10,7 @@ import styles from './App.module.css';
 
 const SCREENS: Record<Route, () => React.JSX.Element> = {
   practice: PracticeScreen,
+  live: LiveScreen,
   collect: CollectScreen,
   train: TrainScreen,
   explain: ExplainScreen,

@@ -1,0 +1,89 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s6);
+}
+
+.layout > * {
+  flex: 3 1 480px;
+  min-width: 0;
+}
+
+.layout > :last-child {
+  flex: 2 1 300px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.note {
+  color: var(--dim);
+  max-width: 60ch;
+}
+
+.best {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  font: 800 120px/0.85 var(--font-sans);
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.bestPct {
+  font-size: 24px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 64px 1fr 48px;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.bars :global(.num) {
+  font-size: 12px;
+  text-align: right;
+}
+
+.label {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 8px;
+  background: var(--soft);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+.top .fill {
+  background: var(--accent);
+}
+
+.top .label {
+  color: var(--accent);
+}

@@ -1,8 +1,9 @@
-export const ROUTES = ['practice', 'collect', 'train', 'explain'] as const;
+export const ROUTES = ['practice', 'live', 'collect', 'train', 'explain'] as const;
 export type Route = (typeof ROUTES)[number];
 
 export const ROUTE_LABELS: Record<Route, string> = {
   practice: 'Practice',
+  live: 'Live',
   collect: 'Collect',
   train: 'Train',
   explain: 'Explain',

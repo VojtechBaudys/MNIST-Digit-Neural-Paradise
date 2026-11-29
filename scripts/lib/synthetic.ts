@@ -1,10 +1,11 @@
 /**
- * Synthetic data for the pipeline tests: fake hands shaped like extraction output. No real
- * dataset is needed (or allowed) to test the scripts.
+ * Synthetic data for the pipeline tests: fake hands shaped like extraction output and
+ * separable feature clusters. No real dataset is needed (or allowed) to test the scripts.
  */
 import { Rng } from '../../src/engine/index';
 import { NUM_LANDMARKS, type Handedness, type Landmark } from '../../src/features/landmarks';
-import type { LandmarkRecord } from './dataset-bin';
+import { DEFAULT_NORMALIZE_CONFIG } from '../../src/features/normalize';
+import type { BinDataset, LandmarkRecord } from './dataset-bin';
 
 export interface SyntheticOptions {
   signers: string[];
@@ -65,4 +66,46 @@ export function syntheticRecords(opts: SyntheticOptions): LandmarkRecord[] {
     });
   });
   return records;
+}
+
+/**
+ * A feature-space dataset: `classes.length` Gaussian clusters in `featureLength` dimensions,
+ * each signer adding its own small offset. Separable for a small MLP.
+ */
+export function syntheticClusters(opts: {
+  signers: string[];
+  classes: string[];
+  perClass: number;
+  featureLength?: number;
+  seed?: number;
+}): BinDataset {
+  const F = opts.featureLength ?? 63;
+  const rng = new Rng(opts.seed ?? 7);
+  const centres = opts.classes.map(() => Float32Array.from({ length: F }, () => rng.gaussian() * 2));
+  const n = opts.signers.length * opts.classes.length * opts.perClass;
+  const features = new Float32Array(n * F);
+  const labels = new Uint16Array(n);
+  const signerIdx = new Uint16Array(n);
+  let row = 0;
+  opts.signers.forEach((_, s) => {
+    const offset = Float32Array.from({ length: F }, () => rng.gaussian() * 0.3);
+    centres.forEach((centre, c) => {
+      for (let k = 0; k < opts.perClass; k++, row++) {
+        for (let j = 0; j < F; j++) {
+          features[row * F + j] = (centre[j] ?? 0) + (offset[j] ?? 0) + rng.gaussian() * 0.3;
+        }
+        labels[row] = c;
+        signerIdx[row] = s;
+      }
+    });
+  });
+  return {
+    featureLength: F,
+    classes: [...opts.classes],
+    signers: [...opts.signers],
+    normalizeCfg: { ...DEFAULT_NORMALIZE_CONFIG },
+    features,
+    labels,
+    signerIdx,
+  };
 }

@@ -20,6 +20,7 @@
     "postinstall": "node scripts/fetch-mediapipe.mjs",
     "bench": "tsx scripts/bench-engine.ts",
     "build-dataset": "tsx scripts/build-dataset.ts",
+    "pretrain": "tsx scripts/pretrain.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

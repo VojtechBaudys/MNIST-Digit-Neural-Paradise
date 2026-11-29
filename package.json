@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "postinstall": "node scripts/fetch-mediapipe.mjs"
+    "postinstall": "node scripts/fetch-mediapipe.mjs",
+    "bench": "tsx scripts/bench-engine.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.3",
@@ -34,6 +35,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
     "prettier": "3.10.1",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vite": "8.4.0",

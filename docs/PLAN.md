@@ -198,9 +198,9 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** detection runs at ≥25 fps on a laptop and the normalized vector stays stable while the hand moves around the frame.
 
 ### M3 — Collect & storage
-- [ ] Classes: ISL letter preset (23 + none), plus custom classes allowed
-- [ ] Hold-to-record at ~10 Hz, skipping near-duplicate frames; sessions; sample counts; delete
-- [ ] Export/import of datasets
+- [x] Classes: ISL letter preset (23 + none), plus custom classes allowed
+- [x] Hold-to-record at ~10 Hz, skipping near-duplicate frames; sessions; sample counts; delete
+- [x] Export/import of datasets
 - **Done when:** data survives a reload and export → import round-trips exactly.
 
 ### M4 — Training in a worker + dashboard
@@ -255,6 +255,9 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M2 detection thread:** detection stays on the main thread (`requestVideoFrameCallback` loop). Measured with Chromium's fake camera and no hand in view (worst case, palm detection every frame) on an Apple M5: GPU delegate 11.9 ms mean headed, 74 ms on headless software WebGL; CPU delegate ~17–18 ms. That is above the 8 ms threshold, but with a tracked hand MediaPipe skips palm detection. A real-webcam measurement on a mid-range laptop is in `docs/MANUAL-CHECKS.md`; if it stays above 8 ms, move detection to a worker.
 - **M2 normalization:** the 63 features are `[x0,y0,z0,x1,…]` from world landmarks. MediaPipe gets the un-mirrored frame (only the display is mirrored), so its handedness names the user's own hand. The optional rotation flag aligns wrist → middle MCP with −y (up on screen).
 - **M2 live data** goes through a tiny plain-TS store (`src/features/store.ts`) that canvases subscribe to directly, so React does not re-render at camera rate.
+- **M3 storage tests:** IndexedDB code is not unit-tested in Node (no fake-indexeddb, to stay within the dependency list). Persistence across a reload and the bit-exact export → import round trip are covered by a Playwright test against the real browser.
+- **M3 recording:** a recorder keeps at most one frame per 100 ms and skips frames whose RMS distance to the last kept frame is below 0.01. One hold of the button is one session.
+- **M3 dataset file:** JSON with metadata per sample and all features packed into one base64 Float32 block (`format: "handnet-dataset", version: 1`). Import can add to or replace the stored samples.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

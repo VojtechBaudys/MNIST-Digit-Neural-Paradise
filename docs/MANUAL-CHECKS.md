@@ -16,3 +16,8 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] The normalized vector (the "what the network sees" panel) stays stable while the hand moves around the frame and towards or away from the camera.
 - [ ] Handedness: your right hand reads "right"; a left hand is mirrored in the normalized panel. The overlay lines up with the hand in the mirrored video.
 - [ ] Safari and Firefox: the camera starts and detection runs (requestAnimationFrame fallback, GPU or CPU delegate).
+
+## M3 — Collect & storage
+
+- [ ] Hold-to-record with a real hand: the counter rises at roughly 10 per second while you move slightly, and stays still when you hold perfectly still (duplicates skipped).
+- [ ] Releasing the button (mouse, touch, space bar) saves exactly one session; the class count updates.

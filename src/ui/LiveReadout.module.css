@@ -1,0 +1,20 @@
+.list {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: var(--hair);
+}
+
+.row dt {
+  color: var(--dim);
+}
+
+.row dd {
+  margin: 0;
+  font-size: 12px;
+}

@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
   e2e:
     runs-on: ubuntu-latest

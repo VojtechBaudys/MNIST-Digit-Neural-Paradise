@@ -214,8 +214,8 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** a frame renders in ≤4 ms and live mode follows the camera smoothly.
 
 ### M6 — Practice
-- [ ] Practice flow (2.6) with live inference on the main thread
-- [ ] Per-letter progress in IndexedDB; a results view
+- [x] Practice flow (2.6) with live inference on the main thread
+- [x] Per-letter progress in IndexedDB; a results view
 - **Done when:** a user can run through all 23 letters with a model they fine-tuned themselves.
 
 ### M7 — Pretrained ISL base model *(blocked by the licence check, see Open questions)*
@@ -266,6 +266,9 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M5 top-k:** the edge budget is split across layers in proportion to their edge counts, so every layer stays visible; edges are drawn in at most 36 batched strokes (sign × width bucket × hover state).
 - **M5 placement:** the graph lives on the Train screen (section 04). Live mode starts a small camera view there and runs inference on a main-thread copy of the current weights.
 - **M5 result:** frame time 1.6–3.2 ms for the default 300 edges in headless Chromium (Playwright). Real-hardware timing and live-mode smoothness are in `docs/MANUAL-CHECKS.md`.
+- **M6 letters:** Practice uses the active saved model and offers the ISL letters among its classes, so a model trained on a few letters already works. An attempt starts on the first frame with a hand in view for a letter; Skip moves on without a pass.
+- **M6 letter order:** the next letter is drawn with weight 1 − (passes + 1) / (attempts + 2) (+0.05), never repeating the current letter.
+- **M6 reference images:** placeholder slots only (open question 2).
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

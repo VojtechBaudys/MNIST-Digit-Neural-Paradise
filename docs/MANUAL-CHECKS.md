@@ -34,3 +34,10 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] Live mode follows the camera smoothly with a real hand (node shading and the output column change as you change the handshape).
 - [ ] A signal pulse runs along the edges at each epoch end during training, and none runs with `prefers-reduced-motion`.
 - [ ] Positive (ink) and negative (accent) edges are distinguishable in greyscale.
+
+## M6 — Practice
+
+- [ ] Record all 23 letters (plus none) yourself, train and save a model, then run through every letter in Practice: each one passes when you hold the right handshape for 0.6 s, and the next letter appears after a short pause.
+- [ ] Removing your hand shows "No hand in view." and the attempt count does not rise.
+- [ ] Weak letters come up more often after a few rounds.
+- [ ] Probability bars update smoothly (no flicker) with a real hand.

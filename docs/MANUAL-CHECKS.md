@@ -41,3 +41,11 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] Removing your hand shows "No hand in view." and the attempt count does not rise.
 - [ ] Weak letters come up more often after a few rounds.
 - [ ] Probability bars update smoothly (no flicker) with a real hand.
+
+## M7 — Pretrained base model (blocked on the ISL-HS licence)
+
+- [ ] Get an answer on the ISL-HS licence (open question 1). Until then, do not download it or ship weights.
+- [ ] Check the Python `mediapipe` version in `scripts/requirements-extract.txt` against `@mediapipe/tasks-vision` 1.2.3 and the pinned `hand_landmarker.task` (float16/1).
+- [ ] Run `scripts/extract_landmarks.py` on a few real frames and inspect the JSONL (handedness labels, world landmarks).
+- [ ] Map the ISL-HS file names to `<signer>/<label>/` or a `--pattern`, run build-dataset and pretrain, and record the leave-one-signer-out table in `docs/DATA.md`.
+- [ ] With `public/data/isl-base.json` in place, the app starts with it (Practice works without training) and "ISL base model (fine-tune)" appears in Train.

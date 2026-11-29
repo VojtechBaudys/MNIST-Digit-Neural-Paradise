@@ -187,8 +187,8 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** CI is green on the PR, and the shell matches DESIGN.md at desktop and phone widths.
 
 ### M1 — Engine
-- [ ] All files from 2.2 with tests
-- [ ] `scripts/bench-engine.ts`: prints the spiral result and timing
+- [x] All files from 2.2 with tests
+- [x] `scripts/bench-engine.ts`: prints the spiral result and timing
 - **Done when:** every engine test passes and spiral reaches >97 % in under 2 s.
 
 ### M2 — Camera & features
@@ -248,6 +248,10 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M0 routing:** hash routes (`#/train`) instead of a router library, so the app stays a plain static site. Shared layout components live in `src/ui/` (not in the CLAUDE.md layout list).
 - **M0 fonts:** Archivo (variable, latin subset) and IBM Plex Mono 400/500 woff2 files are committed in `public/fonts/` with their OFL licence files. They are small, OFL allows redistribution, and committing them avoids a runtime or install-time CDN.
 - **Unverifiable in this environment:** checks that need a real webcam, real hardware, human visual review or other browsers are listed in `docs/MANUAL-CHECKS.md`.
+- **M1 output layer:** the last layer is `linear` and emits logits; softmax is fused into the loss and into `predict*`. The loss is the batch mean of −log p(true), so `dL/dz = (p − y) / batch` (exactly `p − y` for one sample).
+- **M1 L2:** coupled L2 (`g + l2·w`) on weights only, not biases. For Adam this is Adam + L2, not AdamW.
+- **M1 frozen layers** still compute gradients (shown in gradient norms and Explain), but optimizers skip them.
+- **M1 result:** the spiral reaches 99.3 % train accuracy in ~0.25 s in Node (`npm run bench`).
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

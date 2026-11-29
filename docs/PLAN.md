@@ -231,9 +231,9 @@ Branch: `chore/project-setup`, then open a PR. Commits, in order:
 - **Done when:** a test confirms the displayed values equal `traceSample` output, and the update step visibly lowers the loss.
 
 ### M9 — Polish & deploy
-- [ ] Empty, error and low-light states; responsive pass; accessibility pass (keyboard, focus, text alternatives for canvases)
-- [ ] `prefers-reduced-motion`
-- [ ] Deploy as a static site over HTTPS (Cloudflare Pages or Firebase Hosting); check Chrome, Firefox, Safari, Android Chrome and iOS Safari
+- [x] Empty, error and low-light states; responsive pass; accessibility pass (keyboard, focus, text alternatives for canvases)
+- [x] `prefers-reduced-motion`
+- [ ] Deploy as a static site over HTTPS (Cloudflare Pages or Firebase Hosting); check Chrome, Firefox, Safari, Android Chrome and iOS Safari *(deploy workflow for GitHub Pages is ready but not run; publishing and the cross-browser check are in `docs/MANUAL-CHECKS.md`)*
 - **Done when:** the deployed URL passes the cross-browser check and the Lighthouse accessibility score is ≥95.
 
 Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start any time after M2, once the licence is cleared.
@@ -276,6 +276,8 @@ Order: M0 → M1 → M2 → M3 → M4 → M5 → M6 → M8 → M9. M7 can start 
 - **M8 numbers:** every value on the Explain screen comes from one `traceSample` call and its `applyUpdatePreview(lr)`; the only UI arithmetic is the shown wᵢ·xᵢ terms and a "+ N more" remainder chosen so that the terms, remainder and bias add up to the engine's z exactly. A unit test checks the displayed values are the traced floats (`toBe`) and that the update lowers the loss.
 - **M8 model:** Explain uses the active saved model. Step 6 is a plain SGD step (lr editable, default 0.05) on a copy of the model; the saved model is not changed.
 - **M8 entry points:** `#/explain?sample=<id>` (from confusion-cell lists in Train, or the sample picker on Explain) and "Explain this frame" on Practice, which hands the live vector and target letter over through a small store.
+- **M9 deploy target:** GitHub Pages instead of Cloudflare Pages or Firebase Hosting. Those need an account and CLI that this environment does not have, and GitHub Pages also serves over HTTPS from the same repository. `.github/workflows/deploy.yml` builds with `HANDNET_BASE=/<repo>/` and deploys, but only on manual dispatch: publishing the public site is left to the human (enable Pages with "GitHub Actions" as the source, then run the workflow). The app still builds for any static host with the default base `/`.
+- **M9 accessibility:** Lighthouse accessibility scores 100 on all four screens (production build, empty data, Lighthouse 12.8, run ad hoc via `npx`, not a project dependency). A per-screen error boundary, a low-light hint (mean luma < 50 at 32×24), a favicon and a phone-width overflow test were added; the visually hidden chart tables were clipped so they no longer widen the page.
 - **Framing:** this is a learning aid, not a translator. Get feedback from ISL users (e.g. via the Irish Deaf Society) before any public launch.
 
 ## 5. Open questions (for the human, not Claude Code)

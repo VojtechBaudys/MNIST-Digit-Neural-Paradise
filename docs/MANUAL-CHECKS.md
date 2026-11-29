@@ -56,3 +56,13 @@ Tick them when checked. Each item names the milestone it belongs to.
 - [ ] Step through all 6 steps with the keyboard (←/→); a screen reader announces each step title.
 - [ ] Step 6 shows a lower loss after the update for a misclassified sample from the confusion matrix.
 - [ ] Explain at phone width: tables scroll instead of overflowing the page.
+
+## M9 — Polish & deploy
+
+- [ ] Publish: in GitHub Settings → Pages choose "GitHub Actions" as the source, then run the "Deploy" workflow (Actions tab). The site is public once it runs.
+- [ ] On the deployed URL (HTTPS): camera, training, practice and explain work in Chrome, Firefox, Safari, Android Chrome and iOS Safari.
+- [ ] Lighthouse accessibility ≥95 on the deployed URL, also with data loaded (Train with a trained model, Explain with a sample).
+- [ ] Low light: dim the room; the camera panel shows "The picture is dark. Add light in front of you."
+- [ ] Keyboard only: every control on every screen is reachable, focus is visible, and the hold-to-record button works with the space bar.
+- [ ] Screen reader (VoiceOver or NVDA): canvases announce their summaries; the Practice status and Explain step changes are announced.
+- [ ] Layout at real phone sizes (portrait and landscape) on a real device.

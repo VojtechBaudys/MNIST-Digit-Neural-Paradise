@@ -1,0 +1,11 @@
+# Python dependencies for scripts/extract_landmarks.py (offline only).
+#
+#   python3 -m venv scripts/.venv
+#   scripts/.venv/bin/pip install -r scripts/requirements-extract.txt
+#
+# Suggested pin, NOT yet verified against the web app: before extracting, check
+# that this mediapipe release runs the same Hand Landmarker model (float16/1,
+# checked by SHA-256 in the script) and is as close as possible to the
+# @mediapipe/tasks-vision version pinned in package.json, and update this line
+# and docs/DATA.md together.
+mediapipe==0.10.21

@@ -1,5 +1,9 @@
 .figure {
+  position: relative;
   margin: 0;
+  /* Keeps the visually hidden text-alternative tables from widening the page. */
+  overflow: clip;
+  overflow-clip-margin: 4px;
 }
 
 .wrap {

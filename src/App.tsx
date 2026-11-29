@@ -4,6 +4,7 @@ import { CollectScreen } from './screens/Collect';
 import { ExplainScreen } from './screens/Explain';
 import { PracticeScreen } from './screens/Practice';
 import { TrainScreen } from './screens/Train';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import styles from './App.module.css';
 
 const SCREENS: Record<Route, () => React.JSX.Element> = {
@@ -65,7 +66,9 @@ export function App() {
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
-        <ScreenComponent />
+        <ErrorBoundary key={route}>
+          <ScreenComponent />
+        </ErrorBoundary>
       </main>
     </div>
   );

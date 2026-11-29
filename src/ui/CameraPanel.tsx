@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { LOW_LIGHT_LUMA, videoLuma } from '../features/brightness';
 import type { CameraStatus } from '../features/camera';
 import { liveHand } from '../features/liveHand';
 import type { UseCamera } from '../features/useCamera';
@@ -58,7 +60,7 @@ export function CameraPanel({ camera }: CameraPanelProps) {
 
       {live && (
         <div className={styles.bar}>
-          <LiveStatus detector={detector} />
+          <LiveStatus detector={detector} videoRef={videoRef} />
           <button type="button" className="btn btn-secondary" onClick={stop}>
             Stop camera
           </button>
@@ -68,7 +70,27 @@ export function CameraPanel({ camera }: CameraPanelProps) {
   );
 }
 
-function LiveStatus({ detector }: { detector: UseCamera['detector'] }) {
+function useLowLight(videoRef: UseCamera['videoRef']): boolean {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const video = videoRef.current;
+      const luma = video ? videoLuma(video) : null;
+      setDark(luma !== null && luma < LOW_LIGHT_LUMA);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [videoRef]);
+  return dark;
+}
+
+function LiveStatus({
+  detector,
+  videoRef,
+}: {
+  detector: UseCamera['detector'];
+  videoRef: UseCamera['videoRef'];
+}) {
+  const dark = useLowLight(videoRef);
   const summary = useLiveHandSummary();
   const handInView = useStoreSnapshot(liveHand, (s) => s.frame !== null);
   const running = useStoreSnapshot(liveHand, (s) => s.frames > 0);
@@ -90,6 +112,12 @@ function LiveStatus({ detector }: { detector: UseCamera['detector'] }) {
   return (
     <p className={styles.status} aria-live="polite" data-testid="hand-status">
       {handInView ? summary : <span className={styles.problem}>No hand in view.</span>}
+      {dark && (
+        <span className={`${styles.problem} ${styles.hint}`} data-testid="low-light">
+          {' '}
+          The picture is dark. Add light in front of you.
+        </span>
+      )}
     </p>
   );
 }

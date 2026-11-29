@@ -57,3 +57,8 @@
 .status {
   min-height: 1.45em;
 }
+
+.hint {
+  display: block;
+  margin-top: var(--s1);
+}

@@ -18,7 +18,7 @@ import { CameraPanel } from '../ui/CameraPanel';
 import { Columns } from '../ui/Columns';
 import { LiveReadout } from '../ui/LiveReadout';
 import { Screen } from '../ui/Screen';
-import { SelectField } from '../ui/Field';
+import { ModelPicker } from '../ui/ModelPicker';
 import { Section } from '../ui/Section';
 import { NormalizedHand } from '../viz/HandOverlayView';
 import styles from './Practice.module.css';
@@ -168,32 +168,6 @@ function Results({ letters }: { letters: string[] }) {
         </button>
       )}
     </Section>
-  );
-}
-
-const pct = (v: number | null) => (v === null ? '' : ` · ${(v * 100).toFixed(1)} %`);
-
-/** Chooses the active model (shared with Train and Explain). Hidden when there is nothing to choose. */
-function ModelPicker() {
-  const saved = useModels((s) => s.models);
-  const base = useModels((s) => s.base);
-  const active = useModels((s) => s.active);
-  const activate = useModels((s) => s.activate);
-  const options = useMemo(() => {
-    const all = base ? [base, ...saved] : saved;
-    const list = all.map((m) => ({ value: m.id, label: `${m.name}${pct(m.metrics.valAcc)}` }));
-    return active ? list : [{ value: '', label: 'Choose a model' }, ...list];
-  }, [base, saved, active]);
-  if (options.length === 0 || (options.length === 1 && active)) return null;
-  return (
-    <SelectField
-      label="Model"
-      value={active?.id ?? ''}
-      options={options}
-      onChange={(id) => {
-        if (id) void activate(id);
-      }}
-    />
   );
 }
 

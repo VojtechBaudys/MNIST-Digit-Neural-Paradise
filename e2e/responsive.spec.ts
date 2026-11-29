@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { datasetFile, syntheticDataset } from './fixtures';
 
-const SCREENS = ['practice', 'collect', 'train', 'explain', 'explain?sample=A-s0-f0'] as const;
+const SCREENS = ['practice', 'live', 'collect', 'train', 'explain', 'explain?sample=A-s0-f0'] as const;
 
 test.use({ viewport: { width: 375, height: 812 } });
 
